@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTSSS Resolution Guide</title>
+<style>
+:root {
+  --navy:#17365d;
+  --blue:#1769aa;
+  --light:#edf4fa;
+  --border:#d8e1e9;
+  --text:#243244;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  background:#f4f7fa;
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:22px 5%;
+}
+header h1 { margin:0;font-size:25px }
+header p { margin:8px 0 0;opacity:.85 }
+main {
+  max-width:1100px;
+  margin:28px auto;
+  padding:0 18px;
+}
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:24px;
+  margin-bottom:20px;
+}
+label { display:block;font-weight:bold;margin-bottom:10px }
+select {
+  width:100%;
+  padding:14px;
+  font-size:17px;
+  border:1px solid #a9b9ca;
+  border-radius:7px;
+  background:white;
+}
+h2 { color:var(--navy);margin-bottom:8px }
+h3 { color:var(--navy) }
+.description { line-height:1.6 }
+.progress {
+  height:8px;
+  background:#e4ebf1;
+  border-radius:20px;
+  overflow:hidden;
+  margin:20px 0;
+}
+#progressBar {
+  height:100%;
+  background:var(--blue);
+  transition:width .2s;
+}
+.step-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:20px;
+}
+.step-links button {
+  border:1px solid var(--border);
+  background:white;
+  color:var(--navy);
+  border-radius:6px;
+  padding:9px 13px;
+  cursor:pointer;
+}
+.step-links button.active {
+  background:var(--navy);
+  color:white;
+}
+.step-links button.done {
+  border-color:#28784c;
+}
+.step-content {
+  background:var(--light);
+  border-radius:9px;
+  padding:20px;
+  line-height:1.7;
+}
+.screenshot {
+  background:white;
+  padding:15px;
+  margin-top:20px;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+.screenshot img {
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:contain;
+}
+.screenshot p {
+  color:#637489;
+  font-size:13px;
+}
+.actions {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:22px;
+}
+button.action {
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:12px 20px;
+  cursor:pointer;
+  font-size:15px;
+}
+button.action:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+.notice {
+  border-left:4px solid #d29b27;
+  background:#fff8e7;
+  padding:12px 15px;
+  margin-top:16px;
+}
+footer {
+  text-align:center;
+  color:#667789;
+  padding:24px;
+  font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BTSSS Resolution Guide</h1>
+<p>Beneficiary Travel — Interactive Staff Reference</p>
+</header>
+
+<main>
+<section class="panel">
+<label for="code">Select Rejection Code</label>
+<select id="code" onchange="changeCode()">
+<option value="AE001">AE001 — Appointment Verification</option>
+<option value="AE002">AE002 — Appointment Not Completed</option>
+<option value="AE003">AE003 — Canceled Appointment</option>
+<option value="AE004">AE004 — Emergency / Walk-In Appointment</option>
+</select>
+</section>
+
+<section class="panel">
+<h2 id="heading"></h2>
+<p class="description" id="description"></p>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="counter"></p>
+<div class="step-links" id="stepLinks"></div>
+
+<div class="step-content">
+<h3 id="stepTitle"></h3>
+<p id="stepText"></p>
+<div class="screenshot" id="imageBox">
+<img id="stepImage" alt="BTSSS procedure screenshot">
+<p id="imageCaption"></p>
+</div>
+<div class="notice" id="notice"></div>
+</div>
+
+<div class="actions">
+<button class="action" id="prev" onclick="previousStep()">Previous</button>
+<button class="action" onclick="markComplete()">Mark Step Complete</button>
+<button class="action" id="next" onclick="nextStep()">Next Step</button>
+</div>
+</section>
+</main>
+
+<footer>
+BTSSS Staff Reference — Verify decisions against applicable VA policy and authorized local procedures.
+</footer>
+
+<script>
+const S=(title,text,image,note="")=>({title,text,image,note});
+
+const shared={
+claim:"images/claim-appointment.png",
+integration:"images/integration-info.png",
+expenses:"images/expenses.png",
+mileage:"images/mileage-details.png",
+processing:"images/processing.png",
+override:"images/override-eligibility.png",
+reprocess:"images/reprocessing.png",
+approved:"images/approved-payment.png",
+revenue:"images/revenue-cycle.png",
+letters:"images/letters.png"
+};
+
+const procedures={
+AE001:{
+title:"AE001 — Appointment Verification",
+description:"Verify the portal-created appointment before applying an authorized override.",
+steps:[
+S("Claim & Appointment",
+"Verify the appointment date, completion status, claim received date and submission date. Check the 30-day filing requirement.",shared.claim),
+S("Integration Info",
+"Verify a service-connected rating of at least 30%, qualifying income, or another applicable Beneficiary Travel eligibility category.",shared.integration),
+S("Expenses",
+"Open the blue Mileage link. Verify the home-to-appointment route, mileage, trip type and reimbursement amount.",shared.expenses),
+S("Verify Appointment",
+"For a VA appointment, verify completion through Revenue Cycle when needed. For community care, review proof of attendance under Notes.",shared.revenue),
+S("Processing",
+"Confirm AE001 is the failed rule. Scroll to Override Eligibilities and select New Override Eligibility.",shared.processing),
+S("Override Eligibility",
+"Select AE001. Confirm the Appointment eligibility lane. Enter a factual justification and select Save & Close.",shared.override),
+S("Reprocess",
+"Confirm the saved override appears, then select Submit Claim for Reprocessing.",shared.reprocess),
+S("Final Status",
+"If Approved for Payment, select Save & Close. If still In Manual Review, investigate the new failed rule.",shared.approved)
+]
+},
+
+AE002:{
+title:"AE002 — Appointment Not Completed",
+description:"Verify the appointment status through Revenue Cycle before deciding the claim.",
+steps:[
+S("Review Appointment",
+"Open Claim & Appointment. The code-specific example shows Appointment Completed: No. Match the date and appointment type.",
+"images/ae002-not-completed.png"),
+S("Verify in Revenue Cycle",
+"Open Past Appointments. Match the appointment date and type. A Checked Out status supports completion.",shared.revenue),
+S("Determine Eligibility",
+"If attendance is verified, continue. If not, investigate whether other qualifying circumstances or corrections apply before denial.",shared.claim),
+S("Integration Info",
+"Verify the Veteran meets an applicable Beneficiary Travel eligibility category.",shared.integration),
+S("Review Expenses",
+"Verify the requested mileage, route and reimbursement amount.",shared.expenses),
+S("Override AE002",
+"If completion is supported, create an AE002 override, document the Revenue Cycle verification and Save & Close.",shared.override),
+S("Reprocess",
+"Submit for reprocessing. If DE001 appears, verify the distance and applicable nearest-facility requirements before any override.",shared.reprocess),
+S("Final Status",
+"Confirm Approved for Payment, then Save & Close. Otherwise continue investigating outstanding codes.",shared.approved)
+]
+},
+
+AE003:{
+title:"AE003 — Canceled Appointment",
+description:"Verify whether the canceled appointment qualifies for reimbursement.",
+steps:[
+S("Review Appointment",
+"Verify the appointment date, cancellation information and claim filing dates.",shared.claim),
+S("Revenue Cycle",
+"Use the AE002 verification method to confirm the appointment status and cancellation circumstances.",shared.revenue),
+S("Cancellation Eligibility",
+"Determine whether the cancellation is reimbursable under applicable rules. Cancellation alone does not establish approval or denial.",shared.claim),
+S("Integration Info",
+"Verify eligibility and review expenses related to the cancellation.",shared.integration),
+S("Override or Denial",
+"If reimbursement is supported, document the circumstances and apply the authorized AE003 override. Otherwise use the appropriate denial process.",shared.override),
+S("Reprocess and Finish",
+"Reprocess eligible claims and verify the final status before Save & Close.",shared.reprocess)
+]
+},
+
+AE004:{
+title:"AE004 — Emergency / Walk-In",
+description:"Verify the unscheduled appointment and adjust mileage when the applicable rule requires one-way reimbursement.",
+steps:[
+S("Verify Emergency Appointment",
+"Open Claim & Appointment. Confirm Emergency, Urgent Care or Walk-In status, date and completion.",
+"images/ae004-emergency.png"),
+S("Integration Info",
+"Verify Veteran reimbursement eligibility.",shared.integration),
+S("Expenses",
+"Open Expenses and click the blue Mileage link.",shared.expenses),
+S("Adjust Trip Type",
+"When the applicable rule requires it, change Round Trip to One Way. Verify the updated mileage and reimbursement amount.",
+"images/ae004-one-way.png"),
+S("Document Adjustment",
+"Enter an explanation in Reason for Cost Change, then select Save & Close.",
+"images/ae004-one-way.png"),
+S("Override AE004",
+"Open Processing. Confirm AE004, create a supported override, document the reason and Save & Close.",shared.override),
+S("Reprocess",
+"Select Submit Claim for Reprocessing. Investigate any new failed rule before applying further corrections.",shared.reprocess),
+S("Finish",
+"Confirm Approved for Payment, then Save & Close and return to My View Processing.",shared.approved)
+]
+}
+};
+
+let selected="AE001";
+let current=0;
+const completed={};
+
+function changeCode(){
+  selected=document.getElementById("code").value;
+  current=0;
+  render();
+}
+
+function render(){
+  const p=procedures[selected];
+  const s=p.steps[current];
+  document.getElementById("heading").textContent=p.title;
+  document.getElementById("description").textContent=p.description;
+  document.getElementById("stepTitle").textContent=s.title;
+  document.getElementById("stepText").textContent=s.text;
+  document.getElementById("counter").textContent=
+    `Step ${current+1} of ${p.steps.length}`;
+  document.getElementById("progressBar").style.width=
+    ((current+1)/p.steps.length*100)+"%";
+
+  const img=document.getElementById("stepImage");
+  const box=document.getElementById("imageBox");
+  img.onload=()=>box.style.display="block";
+  img.onerror=()=>box.style.display="none";
+  img.src=s.image;
+  document.getElementById("imageCaption").textContent=
+    s.title+" — Screenshot Reference";
+
+  const links=document.getElementById("stepLinks");
+  links.replaceChildren();
+  p.steps.forEach((item,i)=>{
+    const b=document.createElement("button");
+    b.textContent=i+1;
+    if(i===current)b.classList.add("active");
+    if((completed[selected]||[]).includes(i))
+      b.classList.add("done");
+    b.onclick=()=>{current=i;render()};
+    links.appendChild(b);
+  });
+
+  document.getElementById("prev").disabled=current===0;
+  document.getElementById("next").disabled=
+    current===p.steps.length-1;
+
+  document.getElementById("notice").textContent=
+    s.note||"Verify all information before applying an override or making a denial determination.";
+}
+
+function previousStep(){
+  if(current>0){current--;render()}
+}
+function nextStep(){
+  if(current<procedures[selected].steps.length-1){
+    current++;render();
+  }
+}
+function markComplete(){
+  if(!completed[selected])completed[selected]=[];
+  if(!completed[selected].includes(current))
+    completed[selected].push(current);
+  render();
+}
+render();
+</script>
+</body>
+</html>
